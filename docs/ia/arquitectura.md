@@ -1,5 +1,9 @@
 # Cómo se propaga un cambio
 
+## Historial de Git
+
+El instalador sincroniza también [Committer](../../skills/committer/SKILL.md) y añade [su regla](../../instructions/committer.md) al mismo bloque delimitado para mantener compatibilidad. El [verificador](../../skills/committer/scripts/verificar.mjs) lee la rama actual y los objetos Git sin modificar referencias. Comprueba la identidad personal, la ausencia de firma y la estructura del mensaje. Sale con error ante una discrepancia. El agente revisa el contenido y el destino por separado. El instalador no crea hooks.
+
 ## Instalación
 
 [install.mjs](../../install.mjs) resuelve la fuente desde su propia URL y el destino desde CODEX_HOME o el hogar del usuario. `sync` recorre los archivos de texto de [la skill](../../skills/documentator/SKILL.md), incluida la [metadata](../../skills/documentator/agents/openai.yaml). Compara el contenido y encola diferencias. [La regla global](../../instructions/documentator.md) se inserta entre comentarios lets-cook:documentator. Se conserva el texto exterior. Marcadores parciales o duplicados interrumpen la operación antes de escribir.

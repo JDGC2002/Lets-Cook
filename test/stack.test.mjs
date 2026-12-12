@@ -1,9 +1,23 @@
 import test from 'node:test'
+import { verify } from '../skills/committer/scripts/verificar.mjs'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync, readdirSync } from 'node:fs'
 import { join, resolve, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
+
+test('verifica identidad, rama, mensaje y firma', () => {
+  const who = 'JDGC2002 <78421197+JDGC2002@users.noreply.github.com> 1234567890 -0500'
+  const raw = 'author '+who+'\ncommitter '+who+'\n\nfix: evita duplicados'
+  const check = (text, branch='main') => verify(branch,'HEAD',text)
+  assert.equal(check(raw),'fix: evita duplicados')
+  assert.throws(() => check(raw,'codex/test'), /rama/)
+  assert.throws(() => check(raw+'\n\nCo-authored-by: Test'), /mensaje/)
+  assert.throws(() => check(raw.replace('committer J','committer X')), /committer/)
+  assert.throws(() => check(raw.replace('author J','author X')), /author/)
+  assert.throws(() => check('gpgsig test\n'+raw), /firma/)
+  assert.throws(() => check(raw.replace('fix: ','')), /mensaje/)
+})
 
 function setup(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'lets-cook-'))
@@ -23,6 +37,7 @@ test('conserva instrucciones y detecta cambios pendientes', t => {
   assert.equal(run('install.mjs').status,0)
   const first = readFileSync(path,'utf8')
   assert.ok(first.startsWith('Regla previa') && first.includes('$documentator'))
+  assert.ok(first.includes('$committer') && existsSync(join(cwd,'skills/committer/scripts/verificar.mjs')))
   assert.equal(run('install.mjs').status,0)
   assert.equal(readFileSync(path,'utf8'),first)
   assert.equal(run('install.mjs','--check').status,0)

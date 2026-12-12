@@ -1,0 +1,4 @@
+interface:
+  display_name: "Committer"
+  short_description: "Commits breves con identidad y ramas verificadas"
+  default_prompt: "Usa $committer para organizar y verificar mis commits."

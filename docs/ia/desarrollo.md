@@ -4,6 +4,7 @@ Desde la raíz del clon con Node.js 22+ y Git. Probado en Windows con Node 24.24
 
 ```sh
 node --test
+node skills/committer/scripts/verificar.mjs
 node skills/documentator/scripts/tablero.mjs --check
 git diff --check
 ```
@@ -16,4 +17,4 @@ Las pruebas usan una carpeta temporal. Cubren instalación repetida, preservaci�
 2. Ejecuta `node install.mjs` y `node install.mjs --check`. Para aislar otra instalación define CODEX_HOME con una ruta absoluta temporal. Sin esa variable se modifica ~/.codex.
 3. Abre una sesión nueva y sigue la [prueba de uso](../humano/guias/primer-cambio.md). Un resultado correcto del instalador solo certifica coincidencia de archivos.
 
-Para revertir, reinstala una revisión conocida y revisa archivos retirados. Para desactivar, quita solo el bloque delimitado en AGENTS.md global y mueve la carpeta instalada de Documentator fuera de skills. Conserva las fichas y guías de cada proyecto.
+El verificador requiere un clon Git y revisa HEAD por defecto. Para revertir, reinstala una revisión conocida y revisa archivos retirados. Para desactivar, quita solo el bloque delimitado en AGENTS.md global y mueve las carpetas instaladas de Documentator y Committer fuera de skills. Conserva las fichas y guías de cada proyecto.

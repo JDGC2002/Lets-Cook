@@ -11,7 +11,8 @@ const target = join(home, 'AGENTS.md')
 const start = '<!-- lets-cook:documentator -->'
 const end = '<!-- /lets-cook:documentator -->'
 const old = read(target)
-const block = [start, read(join(base,'instructions/documentator.md')).trim(), end].join('\n')
+const block = [start, read(join(base,'instructions/documentator.md')).trim(), '',
+  read(join(base,'instructions/committer.md')).trim(), end].join('\n')
 const a = old.indexOf(start), b = old.indexOf(end)
 if ((a < 0) !== (b < 0) || b < a || old.lastIndexOf(start) !== a || old.lastIndexOf(end) !== b)
   throw Error('Revisar marcadores en ' + target)
@@ -27,6 +28,7 @@ function sync(rel) {
   }
 }
 sync('skills/documentator')
+sync('skills/committer')
 if (next !== old) changes.push([target,next])
 if (check && changes.length) throw Error('Sin sincronizar: ' + changes.map(([p]) => p).join(', '))
 for (const [path,content] of changes) {
