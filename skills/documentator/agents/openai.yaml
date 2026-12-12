@@ -1,0 +1,4 @@
+interface:
+  display_name: "Documentator"
+  short_description: "Documentación del proyecto y bitácora por carriles"
+  default_prompt: "Usa $documentator para actualizar las guías y el tablero de este proyecto."
