@@ -46,4 +46,6 @@ El diario es cronológico y acumulativo. Añade una línea por transición y por
 
 ## Publicar localmente
 
-Desde la raíz ejecuta `node <ruta-de-la-skill>/scripts/tablero.mjs` y repite con `--check`. Sustituye la ruta por el directorio que contiene SKILL.md. El script genera `docs/humano/bitacora/README.md` y `diario.md`. Revisa diferencias antes de integrar. Si ya hay un tablero manual, conserva su contenido y concilia las fichas antes de generar. Sin Node reproduce manualmente los ocho encabezados en ese orden, tarjetas enlazadas por prioridad e ID con responsable y siguiente paso, y diario global por fecha descendente con enlaces. Indica que la verificación automática quedó pendiente.
+Desde la raíz ejecuta `node <ruta-de-la-skill>/scripts/tablero.mjs` y repite con `--check`. Sustituye la ruta por el directorio que contiene SKILL.md. El script usa la plantilla vecina `bitacora.html` y genera `docs/humano/bitacora/index.html` con los ocho carriles, filtros, fichas completas y el diario en `index.html#diario`. Enlaza estas dos vistas. Usa como nombre del proyecto el primer título de nivel uno del README raíz.
+
+Abre el HTML localmente en un navegador con JavaScript. Verifica tarjetas, filtros, evidencia y diario. Mantén la bitácora consultable sin servidor ni recursos externos. Edita las fichas y regenera. Al migrar un tablero previo conserva su historial, actualiza enlaces y retira únicamente vistas generadas sustituidas. Si falta Node, conserva las fichas al día y señala la regeneración HTML pendiente. No crees un segundo tablero en Markdown.

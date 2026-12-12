@@ -28,7 +28,7 @@ function setup(t) {
   return {cwd,run}
 }
 
-test('conserva instrucciones y detecta cambios pendientes', t => {
+test('sustituye instrucciones y detecta cambios pendientes', t => {
   const {cwd,run} = setup(t)
   const path = join(cwd,'AGENTS.md')
   writeFileSync(path,'Regla previa')
@@ -36,13 +36,15 @@ test('conserva instrucciones y detecta cambios pendientes', t => {
   assert.equal(readFileSync(path,'utf8'),'Regla previa')
   assert.equal(run('install.mjs').status,0)
   const first = readFileSync(path,'utf8')
-  assert.ok(first.startsWith('Regla previa') && first.includes('$documentator'))
+  assert.ok(!first.includes('Regla previa') && first.includes('$documentator'))
   assert.ok(first.includes('$committer') && existsSync(join(cwd,'skills/committer/scripts/verificar.mjs')))
   assert.equal(run('install.mjs').status,0)
   assert.equal(readFileSync(path,'utf8'),first)
   assert.equal(run('install.mjs','--check').status,0)
-  writeFileSync(path,first.split('<!-- /lets-cook')[0])
-  assert.equal(run('install.mjs').status,1)
+  writeFileSync(path,first+'regla extra')
+  assert.equal(run('install.mjs','--check').status,1)
+  assert.equal(run('install.mjs').status,0)
+  assert.equal(readFileSync(path,'utf8'),first)
 })
 
 test('mover una ficha preserva eventos y exige aceptación', t => {
@@ -52,9 +54,13 @@ test('mover una ficha preserva eventos y exige aceptación', t => {
   mkdirSync(dirname(file),{recursive:true})
   const board = 'skills/documentator/scripts/tablero.mjs'
   let task = readFileSync('skills/documentator/references/bitacora.md','utf8').split('```md\n')[1].split('```')[0]
+  task=task.replace('precio final','precio </script><script>alert(1)</script> final')
   writeFileSync(file,task)
+  const html=()=>readFileSync(join(root,'index.html'),'utf8')
+  const data=()=>JSON.parse(html().split('id="data">')[1].split('</script>')[0])
   assert.equal(run(board).status,0)
-  assert.match(readFileSync(join(root,'README.md'),'utf8'),/En progreso IA \(1\)/)
+  assert.ok(!html().includes('<script>alert(1)'))
+  assert.equal(data().cards[0].lane,'En progreso IA')
   task += '- 2026-12-13 | IA | Hecho | Pruebas correctas.\n'
   writeFileSync(file,task)
   assert.match(run(board).stderr,/aceptación pendiente/)
@@ -62,8 +68,11 @@ test('mover una ficha preserva eventos y exige aceptación', t => {
   assert.equal(run(board,'--check').status,1)
   assert.equal(run(board).status,0)
   assert.equal(run(board,'--check').status,0)
-  assert.match(readFileSync(join(root,'README.md'),'utf8'),/Hecho \(1\)/)
-  assert.equal(readFileSync(join(root,'diario.md'),'utf8').match(/APP-001\]/g).length,3)
+  assert.equal(data().cards[0].lane,'Hecho')
+  assert.equal(data().events.length,3)
+  writeFileSync(join(root,'index.html'),'manual')
+  assert.equal(run(board).status,1)
+  assert.equal(html(),'manual')
 })
 
 test('enlaces e imágenes locales', () => {

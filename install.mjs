@@ -8,15 +8,12 @@ const home = process.env.CODEX_HOME || join(homedir(), '.codex')
 const check = process.argv.includes('--check')
 const read = p => existsSync(p) ? readFileSync(p, 'utf8') : ''
 const target = join(home, 'AGENTS.md')
-const start = '<!-- lets-cook:documentator -->'
-const end = '<!-- /lets-cook:documentator -->'
 const old = read(target)
-const block = [start, read(join(base,'instructions/documentator.md')).trim(), '',
-  read(join(base,'instructions/committer.md')).trim(), end].join('\n')
-const a = old.indexOf(start), b = old.indexOf(end)
-if ((a < 0) !== (b < 0) || b < a || old.lastIndexOf(start) !== a || old.lastIndexOf(end) !== b)
-  throw Error('Revisar marcadores en ' + target)
-const next = a < 0 ? old + (old ? '\n\n' : '') + block + '\n' : old.slice(0,a) + block + old.slice(b + end.length)
+const next = ['documentator','committer'].map(name => {
+  const rule = read(join(base,'instructions',name+'.md')).trim()
+  if (!rule) throw Error('Faltan instrucciones de ' + name)
+  return rule
+}).join('\n\n') + '\n'
 const changes = []
 function sync(rel) {
   for (const entry of readdirSync(join(base,rel), {withFileTypes:true})) {

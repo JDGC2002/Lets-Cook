@@ -4,7 +4,7 @@ Después de [instalar](../../../README.md), abre un proyecto de prueba en Codex 
 
 > Registra como idea futura exportar los informes a PDF.
 
-Abre `docs/humano/bitacora/README.md`. Encontrarás una tarjeta en **Ideas futuras**. Entra para ver su objetivo y su primera entrada del diario.
+Abre `docs/humano/bitacora/index.html` en el navegador. Encontrarás una tarjeta en **Ideas futuras**. Entra para ver su objetivo y su primera entrada del diario.
 
 Ahora pide «¿Qué ideas tenemos?». La respuesta debería recuperar la tarjeta existente sin duplicarla.
 

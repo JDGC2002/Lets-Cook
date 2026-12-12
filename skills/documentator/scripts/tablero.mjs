@@ -4,7 +4,7 @@ import { join } from 'node:path'
 const root = 'docs/humano/bitacora'
 const lanes = ['Ideas futuras', 'Por hacer', 'Pendientes IA', 'Pendientes de mí',
   'Pendientes externos', 'En progreso', 'En progreso IA', 'Hecho']
-const marker = '<!-- Documentator: editar tareas/ y regenerar -->'
+const marker = '<!doctype html>\n<!-- Documentator: editar tareas/ y regenerar -->'
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n')
 const check = process.argv.includes('--check')
 const events = []
@@ -29,7 +29,6 @@ const cards = readdirSync(join(root, 'tareas')).filter(f => f.endsWith('.md')).s
     && [2,4,6,8].every(i => parts[i].trim()), 'secciones')
   const criteria = parts[4].trim().split('\n').filter(Boolean)
   requireField(criteria.every(l => /^- \[[ xX]\] \S/.test(l)), 'criterios')
-  const link = '[' + id + '](tareas/' + file + ')'
   let lane, last = ''
   for (const line of parts[8].trim().split('\n').filter(Boolean)) {
     const [,date,actor,state,detail] = line.match(/^- (\d{4}-\d\d-\d\d) \| ([^|]+) \| ([^|]+) \| ([^|]+)$/) || []
@@ -37,38 +36,23 @@ const cards = readdirSync(join(root, 'tareas')).filter(f => f.endsWith('.md')).s
       && !isNaN(Date.parse(date)) && new Date(date).toISOString().startsWith(date), line)
     last = date
     lane = state
-    events.unshift({date, text: '- ' + link + ' · ' + actor + ' → **' + state + '** · ' + detail})
+    events.unshift({id,date,actor,state,detail})
   }
   if (lane === 'Hecho') requireField(!criteria.some(c => c.startsWith('- [ ]')), 'aceptación pendiente')
   const next = field('Siguiente')
-  return {id, link, lane, priority, text: '- **' + priority + ' · ' + link + ' ' + title + '** · ' + field('Responsable')
-    + (lane === 'Hecho' ? '' : ' · ' + next)}
+  return {id,title,lane,priority,owner:field('Responsable'),next,last,
+    goal:parts[2].trim(),criteria,evidence:parts[6].trim()}
 })
 cards.sort((a,b) => a.priority.localeCompare(b.priority) || a.id.localeCompare(b.id, 'en', {numeric:true}))
-let board = marker + '\n# Tablero\n\n[Diario](diario.md) · [Vista general](../README.md)\n'
-for (const row of [lanes.slice(0,4),lanes.slice(4)]) {
-  board += '\n| ' + row.join(' | ') + ' |\n|---|---|---|---|\n'
-  board += '| ' + row.map(label => cards.filter(c => c.lane === label)
-    .map(c => c.link).join(' · ') || '—').join(' | ') + ' |\n'
-}
-for (const label of lanes) {
-  const group = cards.filter(c => c.lane === label)
-  board += '\n## ' + label + ' (' + group.length + ')\n\n' + (group.map(c => c.text).join('\n') || '—') + '\n'
-}
-let journal = marker + '\n# Diario\n\n[Tablero](README.md)\n'
-let day
-for (const {date,text} of events.sort((a,b) => b.date.localeCompare(a.date))) {
-  if (day !== date) journal += '\n## ' + date + '\n\n'
-  day = date
-  journal += text + '\n'
-}
-const updates = []
-for (const [file, content] of [['README.md',board],['diario.md',journal]]) {
-  const path = join(root, file)
-  const old = existsSync(path) ? read(path) : ''
-  if (old === content) continue
+events.sort((a,b) => b.date.localeCompare(a.date))
+const project = (existsSync('README.md') && read('README.md').match(/^# (.+)$/m)?.[1]?.trim()) || cards[0]?.id.split('-')[0] || 'Proyecto'
+const data = JSON.stringify({project,lanes,cards,events},null,2).replaceAll('<','\\u003c')
+const template = read(new URL('./bitacora.html',import.meta.url))
+const html = template.replace('/*DATA*/', () => data)
+const path = join(root,'index.html')
+const old = existsSync(path) ? read(path) : ''
+if (old !== html) {
   if (check || (old && !old.startsWith(marker))) throw Error('Revisar antes de generar: ' + path)
-  updates.push([path,content])
+  writeFileSync(path,html)
 }
-for (const [path,content] of updates) writeFileSync(path, content)
-console.log(cards.length + ' fichas, ' + events.length + ' eventos, ' + updates.length + ' archivos actualizados.')
+console.log(cards.length + ' fichas, ' + events.length + ' eventos, ' + Number(old !== html) + ' archivos actualizados.')
